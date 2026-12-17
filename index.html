@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Osia LoanConnect</title>
 
 <!-- Browser tab icon -->
@@ -32,6 +32,8 @@
     overscroll-behavior: none;   /* we draw our own pull-to-refresh */
     background: var(--blue);
   }
+  /* Walang pinch-zoom / double-tap zoom */
+  html, body, #shell, #app { touch-action: pan-x pan-y; }
 
   /* Whole screen: blue top bar + app + blue bottom bar */
   #shell {
@@ -117,6 +119,11 @@
 </div>
 
 <script>
+  // Iwas zoom (iOS Safari pinch gestures)
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+    document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+  });
+
   var BASE   = "https://script.google.com/macros/s/AKfycbyAFyaT6QZcjplYYeOyel4Ox7eQ5od5-UrubHy_WFip1yMGYmaMe3kr8pKm21dph36s/exec";
   var frame  = document.getElementById('app');
   var loader = document.getElementById('loader');
