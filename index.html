@@ -212,10 +212,6 @@
   @keyframes ldBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(270%); } }
 
   @media (max-height: 430px) { .ld-logo { transform: scale(.7); margin-bottom: 4px; } .ld-name { font-size: 28px; } }
-  @media (prefers-reduced-motion: reduce) {
-    #loader *, #loader *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
-    #ldBubbles { display: none; }
-  }
 
   /* Pull-to-refresh indicator */
   #ptr {
