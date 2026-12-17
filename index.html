@@ -89,6 +89,19 @@
     transform: translateY(-60px);
     pointer-events: none;
   }
+  #dbg {
+    display: none;
+    position: fixed;
+    left: 8px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    z-index: 9;
+    font: 12px Arial, sans-serif;
+    color: #fff;
+    background: rgba(0,0,0,.75);
+    padding: 5px 9px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
   #ptr svg { width: 22px; height: 22px; }
   #ptr.spin svg { animation: ptrspin .8s linear infinite; }
   @keyframes ptrspin { to { transform: rotate(360deg); } }
@@ -97,6 +110,8 @@
 <body>
 
 <div id="loader">Loading…</div>
+
+<div id="dbg">PTR: waiting for app…</div>
 
 <div id="ptr">
   <svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -145,22 +160,31 @@
     frame.src = BASE + '?t=' + Date.now();   // fresh copy, same app
   }
 
+  // Debug mode: buksan ang  .../OsiaLoanApp/#debug  para makita kung gumagana
+  var dbg = document.getElementById('dbg');
+  if (location.hash === '#debug') dbg.style.display = 'block';
+  function say(t) { dbg.textContent = t; }
+
   // Messages sent by the app when the user pulls down at the top
   window.addEventListener('message', function (e) {
-    var host = '';
-    try { host = new URL(e.origin).hostname; } catch (err) { return; }
-    if (!/(^|\.)google\.com$|(^|\.)googleusercontent\.com$/.test(host)) return;
-    var d = e.data || {};
-    if (d.type === 'osia-pull') {
+    var d = e.data;
+    if (!d || typeof d.type !== 'string' || d.type.indexOf('osia-') !== 0) return;
+
+    if (d.type === 'osia-hello') {
+      say('PTR connected ✔');
+    } else if (d.type === 'osia-pull') {
       var p = Math.max(0, Math.min(d.dist || 0, 120));
+      say('pull: ' + Math.round(p) + ' / 70');
       ptr.style.transition = 'none';
-      ptr.style.opacity = Math.min(1, p / 60);
-      ptr.style.transform = 'translateY(' + (p * 0.5 - 30) + 'px) rotate(' + (p * 3) + 'deg)';
+      ptr.style.opacity = Math.min(1, p / 40);
+      ptr.style.transform = 'translateY(' + (p * 0.8 - 50) + 'px) rotate(' + (p * 3) + 'deg)';
     } else if (d.type === 'osia-cancel') {
+      say('cancelled');
       ptr.style.transition = 'opacity .2s, transform .2s';
       ptr.style.opacity = 0;
       ptr.style.transform = 'translateY(-60px)';
     } else if (d.type === 'osia-refresh') {
+      say('refreshing…');
       loader.classList.remove('hide');
       reloadApp();
     }
