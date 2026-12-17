@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Osia LoanConnect">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <!-- Install / Add to Home Screen (Android / Chrome / Edge) -->
 <link rel="manifest" href="manifest.json">
@@ -21,21 +21,40 @@
 <meta name="theme-color" content="#0284c7">
 
 <style>
+  :root { --blue: #0284c7; }
+
   html, body {
     margin: 0;
     padding: 0;
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #e0f2fe;
+    background: var(--blue);
   }
-  #app {
+
+  /* Whole screen: blue top bar + app + blue bottom bar */
+  #shell {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--blue);
   }
+  .bar {
+    flex: 0 0 auto;
+    background: var(--blue);
+  }
+  #bar-top    { height: env(safe-area-inset-top, 0px); }
+  #bar-bottom { height: env(safe-area-inset-bottom, 0px); }
+
+  #app {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    border: 0;
+    background: #e0f2fe;
+  }
+
   #loader {
     position: fixed;
     inset: 0;
@@ -56,13 +75,19 @@
 
 <div id="loader">Loading…</div>
 
-<iframe
-  id="app"
-  src="https://script.google.com/macros/s/AKfycbyAFyaT6QZcjplYYeOyel4Ox7eQ5od5-UrubHy_WFip1yMGYmaMe3kr8pKm21dph36s/exec"
-  title="Osia LoanConnect"
-  allow="clipboard-write; clipboard-read; fullscreen"
-  allowfullscreen
-></iframe>
+<div id="shell">
+  <div class="bar" id="bar-top"></div>
+
+  <iframe
+    id="app"
+    src="https://script.google.com/macros/s/AKfycbyAFyaT6QZcjplYYeOyel4Ox7eQ5od5-UrubHy_WFip1yMGYmaMe3kr8pKm21dph36s/exec"
+    title="Osia LoanConnect"
+    allow="clipboard-write; clipboard-read; fullscreen"
+    allowfullscreen
+  ></iframe>
+
+  <div class="bar" id="bar-bottom"></div>
+</div>
 
 <script>
   document.getElementById('app').addEventListener('load', function () {
