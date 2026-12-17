@@ -29,6 +29,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
+    overscroll-behavior: none;   /* we draw our own pull-to-refresh */
     background: var(--blue);
   }
 
@@ -40,10 +41,7 @@
     flex-direction: column;
     background: var(--blue);
   }
-  .bar {
-    flex: 0 0 auto;
-    background: var(--blue);
-  }
+  .bar { flex: 0 0 auto; background: var(--blue); }
   #bar-top    { height: env(safe-area-inset-top, 0px); }
   #bar-bottom { height: env(safe-area-inset-bottom, 0px); }
 
@@ -69,11 +67,40 @@
     transition: opacity .3s ease;
   }
   #loader.hide { opacity: 0; pointer-events: none; }
+
+  /* Pull-to-refresh indicator */
+  #ptr {
+    position: fixed;
+    left: 50%;
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    width: 38px;
+    height: 38px;
+    margin-left: -19px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(2,132,199,.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    opacity: 0;
+    transform: translateY(-60px);
+    pointer-events: none;
+  }
+  #ptr svg { width: 22px; height: 22px; }
+  #ptr.spin svg { animation: ptrspin .8s linear infinite; }
+  @keyframes ptrspin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 
 <div id="loader">Loading…</div>
+
+<div id="ptr">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/>
+  </svg>
+</div>
 
 <div id="shell">
   <div class="bar" id="bar-top"></div>
@@ -90,8 +117,46 @@
 </div>
 
 <script>
-  document.getElementById('app').addEventListener('load', function () {
-    document.getElementById('loader').classList.add('hide');
+  var BASE   = "https://script.google.com/macros/s/AKfycbyAFyaT6QZcjplYYeOyel4Ox7eQ5od5-UrubHy_WFip1yMGYmaMe3kr8pKm21dph36s/exec";
+  var frame  = document.getElementById('app');
+  var loader = document.getElementById('loader');
+  var ptr    = document.getElementById('ptr');
+
+  frame.addEventListener('load', function () {
+    loader.classList.add('hide');
+    ptr.classList.remove('spin');
+    ptr.style.transition = 'opacity .2s, transform .2s';
+    ptr.style.opacity = 0;
+    ptr.style.transform = 'translateY(-60px)';
+  });
+
+  function reloadApp() {
+    ptr.classList.add('spin');
+    ptr.style.transition = 'transform .2s';
+    ptr.style.opacity = 1;
+    ptr.style.transform = 'translateY(30px)';
+    frame.src = BASE + '?t=' + Date.now();   // fresh copy, same app
+  }
+
+  // Messages sent by the app when the user pulls down at the top
+  window.addEventListener('message', function (e) {
+    var host = '';
+    try { host = new URL(e.origin).hostname; } catch (err) { return; }
+    if (!/(^|\.)google\.com$|(^|\.)googleusercontent\.com$/.test(host)) return;
+    var d = e.data || {};
+    if (d.type === 'osia-pull') {
+      var p = Math.max(0, Math.min(d.dist || 0, 120));
+      ptr.style.transition = 'none';
+      ptr.style.opacity = Math.min(1, p / 60);
+      ptr.style.transform = 'translateY(' + (p * 0.5 - 30) + 'px) rotate(' + (p * 3) + 'deg)';
+    } else if (d.type === 'osia-cancel') {
+      ptr.style.transition = 'opacity .2s, transform .2s';
+      ptr.style.opacity = 0;
+      ptr.style.transform = 'translateY(-60px)';
+    } else if (d.type === 'osia-refresh') {
+      loader.classList.remove('hide');
+      reloadApp();
+    }
   });
 </script>
 
