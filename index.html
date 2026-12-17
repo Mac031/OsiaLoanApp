@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0284c7">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 
 <!-- Same font ng app header -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -213,6 +215,15 @@
 
   @media (max-height: 430px) { .ld-logo { transform: scale(.7); margin-bottom: 4px; } .ld-name { font-size: 28px; } }
 
+  .ld-ver {
+    position: absolute; left: 0; right: 0;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    text-align: center;
+    font: 600 11px Arial, sans-serif;
+    letter-spacing: 2px;
+    opacity: .55;
+  }
+
   /* Pull-to-refresh indicator */
   #ptr {
     position: fixed;
@@ -270,6 +281,7 @@
     <div class="ld-sub"><em id="ldTxt" style="font-style:normal">Loading your loan system</em><span class="dots"><b></b><b></b><b></b></span></div>
     <div class="ld-bar"><i></i></div>
   </div>
+  <div class="ld-ver">LOADER v2</div>
 </div>
 
 <div id="dbg">PTR: waiting for app…</div>
